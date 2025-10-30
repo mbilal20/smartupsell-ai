@@ -207,14 +207,12 @@ export function verifyWebhook(
 }
 
 // Generate OAuth URL for installation
-export function generateAuthUrl(shop: string, apiKey: string, scopes: string, redirectUri: string): string {
-  const nonce = crypto.randomBytes(16).toString('hex');
-  
+export function generateAuthUrl(shop: string, apiKey: string, scopes: string, redirectUri: string, state: string): string {
   return `https://${shop}/admin/oauth/authorize?` +
     `client_id=${apiKey}&` +
     `scope=${scopes}&` +
     `redirect_uri=${redirectUri}&` +
-    `state=${nonce}`;
+    `state=${state}`;
 }
 
 // Exchange auth code for access token

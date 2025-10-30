@@ -1,5 +1,6 @@
 import { Page, Layout, Card, Text, Button, Badge, Spinner, EmptyState } from '@shopify/polaris';
 import { useState, useEffect } from 'react';
+import { authenticatedFetch } from './app-bridge-wrapper';
 
 interface UpsellSuggestion {
   productId: string;
@@ -22,11 +23,31 @@ export default function AdminExtension() {
   const fetchSuggestions = async () => {
     try {
       setLoading(true);
-      // This will be connected to backend API in Task 3
-      // For now, showing empty state
-      setSuggestions([]);
+      
+      // Get shop from URL parameters (provided by Shopify)
+      const params = new URLSearchParams(
+        typeof window !== 'undefined' ? window.location.search : ''
+      );
+      const shop = params.get('shop');
+      
+      if (!shop) {
+        console.warn('No shop parameter found');
+        setSuggestions([]);
+        return;
+      }
+      
+      // Use authenticated fetch through App Bridge
+      const response = await authenticatedFetch(`/api/upsells/${encodeURIComponent(shop)}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch suggestions');
+      }
+      
+      const data = await response.json();
+      setSuggestions(data);
     } catch (error) {
       console.error('Error fetching suggestions:', error);
+      setSuggestions([]);
     } finally {
       setLoading(false);
     }
@@ -34,8 +55,34 @@ export default function AdminExtension() {
 
   const handleApprove = async (productId: string, text: string) => {
     try {
-      // Will be implemented in Task 3 - Integration
-      console.log('Approving:', productId, text);
+      const params = new URLSearchParams(
+        typeof window !== 'undefined' ? window.location.search : ''
+      );
+      const shop = params.get('shop');
+      
+      if (!shop) {
+        console.error('No shop parameter');
+        return;
+      }
+      
+      const response = await authenticatedFetch('/api/upsells/approve', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          productId,
+          shop,
+          selectedText: text,
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to approve suggestion');
+      }
+      
+      // Refresh suggestions
+      await fetchSuggestions();
     } catch (error) {
       console.error('Error approving suggestion:', error);
     }
@@ -43,10 +90,47 @@ export default function AdminExtension() {
 
   const handleRegenerate = async (productId: string) => {
     try {
-      // Will be implemented in Task 3 - Integration
-      console.log('Regenerating:', productId);
+      const params = new URLSearchParams(
+        typeof window !== 'undefined' ? window.location.search : ''
+      );
+      const shop = params.get('shop');
+      
+      if (!shop) {
+        console.error('No shop parameter');
+        return;
+      }
+      
+      // Update UI optimistically
+      setSuggestions(prev =>
+        prev.map(s =>
+          s.productId === productId
+            ? { ...s, status: 'regenerating' as const }
+            : s
+        )
+      );
+      
+      const response = await authenticatedFetch('/api/upsells/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          productId,
+          shop,
+          forceRegenerate: true,
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to regenerate suggestions');
+      }
+      
+      // Refresh suggestions
+      await fetchSuggestions();
     } catch (error) {
       console.error('Error regenerating:', error);
+      // Refresh to reset status
+      await fetchSuggestions();
     }
   };
 

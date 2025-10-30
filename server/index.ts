@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { verifySessionToken } from "./middleware";
 
 const app = express();
 
@@ -15,6 +16,9 @@ app.use(express.json({
   }
 }));
 app.use(express.urlencoded({ extended: false }));
+
+// Verify session tokens from Shopify App Bridge (for admin extension requests)
+app.use(verifySessionToken);
 
 app.use((req, res, next) => {
   const start = Date.now();

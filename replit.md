@@ -104,12 +104,18 @@ None specified yet.
 
 ## Recent Changes
 
-- 2025-10-30: Initial project setup with schema-first architecture
-- Created data models for store sessions, upsell suggestions, and billing
+- 2025-10-30: Complete MVP implementation
+- Created comprehensive data models (store sessions, upsell suggestions, billing)
 - Built admin extension with Polaris UI for merchant approval workflow
 - Created theme extension for storefront upsell display
-- Implemented Shopify API utilities for OAuth, webhooks, and metafields
-- Integrated OpenAI for AI-powered upsell text generation
+- Implemented complete Express backend with OAuth flow and webhook handlers
+- Integrated OpenAI GPT-5 for AI-powered upsell text generation
+- Added Shopify API utilities for metafield management and product fetching
+- Created beautiful landing page showcasing app features and pricing
+- Added deployment configurations for Render, Fly.io, Vercel
+- Implemented billing tracking (Free/Pro plans)
+- Added comprehensive error handling and logging
+- Created detailed README and deployment documentation
 
 ## Next Steps
 

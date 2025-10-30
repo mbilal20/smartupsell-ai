@@ -15,6 +15,7 @@ import {
 } from "./utils/shopify-api";
 import { generateUpsellSuggestions, isAIAvailable } from "./utils/openai";
 import { SHOPIFY_CONFIG, getHostUrl, isValidShopDomain, normalizeShopDomain } from "./config/shopify";
+import { generateStateNonce, verifyStateNonce, verifyOAuthHmac } from "./utils/oauth-security";
 import {
   generateUpsellRequestSchema,
   approveUpsellRequestSchema,
@@ -47,12 +48,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "Invalid shop domain" });
     }
 
+    // Generate secure state nonce for CSRF protection
+    const state = generateStateNonce(normalizedShop);
+    
     const redirectUri = `${getHostUrl()}${SHOPIFY_CONFIG.authCallbackPath}`;
     const authUrl = generateAuthUrl(
       normalizedShop,
       SHOPIFY_CONFIG.apiKey,
       SHOPIFY_CONFIG.scopes,
-      redirectUri
+      redirectUri,
+      state
     );
 
     res.redirect(authUrl);
@@ -60,13 +65,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // OAuth Installation Flow - Step 2: Handle Callback
   app.get("/api/auth/callback", async (req, res) => {
-    const { code, shop } = req.query;
+    const { code, shop, state, hmac } = req.query;
 
-    if (!code || !shop || typeof code !== "string" || typeof shop !== "string") {
+    if (!code || !shop || !state || typeof code !== "string" || typeof shop !== "string" || typeof state !== "string") {
       return res.status(400).json({ error: "Missing required parameters" });
     }
 
     const normalizedShop = normalizeShopDomain(shop);
+
+    // Security Check 1: Verify state nonce (CSRF protection)
+    if (!verifyStateNonce(state, normalizedShop)) {
+      console.error("OAuth callback: Invalid state nonce");
+      return res.status(403).json({ error: "Invalid state parameter" });
+    }
+
+    // Security Check 2: Verify Shopify HMAC signature
+    if (!verifyOAuthHmac(req.query as Record<string, any>, SHOPIFY_CONFIG.apiSecret)) {
+      console.error("OAuth callback: Invalid HMAC signature");
+      return res.status(403).json({ error: "Invalid HMAC signature" });
+    }
 
     try {
       // Exchange code for access token

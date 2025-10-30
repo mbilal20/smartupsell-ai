@@ -2,6 +2,14 @@
 
 AI-powered upsell recommendations for Shopify products. Generate natural, conversion-optimized upsell text that displays on product pages to boost AOV.
 
+## ⚠️ Important: Storage Limitation
+
+**This project currently uses in-memory storage which is NOT suitable for production.**
+
+All data (sessions, upsells, billing) is lost when the server restarts. Before deploying to production or submitting to the Shopify App Store, you **MUST** implement persistent storage (PostgreSQL, MongoDB, etc.).
+
+See `server/storage-warning.md` for detailed instructions on implementing persistent storage.
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -9,6 +17,7 @@ AI-powered upsell recommendations for Shopify products. Generate natural, conver
 - Shopify Partner account ([sign up here](https://partners.shopify.com))
 - OpenAI API key ([get one here](https://platform.openai.com/api-keys))
 - Node.js 18+ installed
+- **For production**: Database (PostgreSQL recommended)
 
 ### Installation
 
