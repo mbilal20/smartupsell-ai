@@ -1,0 +1,222 @@
+PROJECT BRIEF — SmartUpsell AI
+
+Type: Public Shopify App (No Dashboard)
+Hosting (Dev): Replit (temporary)
+Hosting (Prod): Any HTTPS cloud host (Render, Fly.io, or Vercel-compatible)
+Goal: Publish on Shopify App Store as a standalone AI conversion app.
+
+🧠 1️⃣ PROJECT OVERVIEW
+
+SmartUpsell AI is a public Shopify app that uses AI to generate natural-language upsell recommendations for products, boosting merchant conversions and average order value (AOV).
+
+It’s designed to:
+
+Work entirely within Shopify (no external web dashboard).
+
+Be approved for the Shopify App Store.
+
+Run independently of Replit once deployed.
+
+Replit is only used for development, testing, and initial deployment.
+
+⚙️ 2️⃣ APP CHARACTERISTICS (For Developer Context)
+Category	Value
+App Type	Public Shopify App
+Access	Installed via App Store (OAuth 2.0)
+Dashboard	❌ No separate portal
+UI	Shopify Embedded App + Theme Extension
+Hosting	Must support HTTPS + webhooks
+Data	Product metadata + AI text only
+Target	Merchants wanting automated upsell copy
+Approval Goal	Pass Shopify App Store review for “Conversion Optimization” category
+🧩 3️⃣ APP STRUCTURE
+
+The app consists of 3 major components:
+
+1️⃣ Backend (Node.js, Express)
+
+Handles:
+
+Shopify OAuth installation flow
+
+Product webhooks (products/create & products/update)
+
+AI text generation using OpenAI API
+
+Metafield creation & updates
+
+Product link injection logic
+
+Hosted initially on Replit, but should be deployable anywhere (Render, Fly.io, AWS, etc.).
+
+Must expose HTTPS endpoints for Shopify webhooks.
+
+2️⃣ Frontend (Shopify Extensions)
+a) Admin App Extension
+
+Displays AI-generated upsell suggestions (5–6 per product).
+
+Lets merchant approve or regenerate text.
+
+Writes approved copy to metafield:
+smartupsell.approved_html.
+
+b) Theme App Extension
+
+Displays approved upsell under “Add to Cart” button:
+
+{% if product.metafields.smartupsell.approved_html %}
+  <div class="smartupsell-widget">
+    {{ product.metafields.smartupsell.approved_html }}
+  </div>
+{% endif %}
+
+
+Fully theme-editor compatible.
+
+✅ No external frontend or dashboard.
+
+3️⃣ AI Engine (OpenAI API)
+
+Uses gpt-4o-mini (or similar)
+
+Generates 5–6 upsell sentences
+
+Each store gets unique text by including:
+
+Store name
+
+Product details
+
+Related products fetched via Shopify API
+
+Output filtered for duplicates + profanity
+
+🔐 4️⃣ SECURITY & DATA HANDLING
+
+No customer data collected.
+
+Only product metadata + AI-generated text stored.
+
+Uses Shopify Metafields for data storage (no external DB required).
+
+Follows Shopify’s Data Protection & AI Compliance Policies (2025).
+
+Includes App Uninstall webhook to delete metafields and webhooks.
+
+🚀 5️⃣ DEPLOYMENT REQUIREMENTS (for Shopify App Store)
+✅ Must have:
+
+HTTPS-secured public endpoint (Replit supports this).
+
+Verified Shopify Partner account for app registration.
+
+App listing metadata (name, tagline, description, pricing).
+
+OAuth 2.0 authentication (required for public apps).
+
+App Bridge integration (for embedded admin view).
+
+Uninstall cleanup logic (remove metafields & webhooks).
+
+⚠️ Should not include:
+
+External dashboards or logins.
+
+Any external data collection.
+
+Customer-facing chatbots or checkout modifications (violates review policy).
+
+💸 6️⃣ MONETIZATION (Shopify Billing API)
+
+Free plan → 20 AI generations/month
+
+Pro plan → Unlimited generations ($9.99/month)
+
+Billing handled via Shopify Billing API
+(Shopify reviewers check this integration if app is monetized)
+
+📦 7️⃣ TECHNICAL EXPECTATIONS (For Replit Team)
+
+Project must be deployable outside Replit (e.g., Render, Vercel, AWS).
+That means:
+
+Environment variables stored in .env (no hard-coded keys)
+
+No reliance on Replit internal DB
+
+Use of process.env for Shopify + OpenAI keys
+
+Clean Express routes (no local Replit paths)
+
+Shopify CLI used for:
+
+npm create @shopify/app@latest
+
+
+and then:
+
+shopify extension create theme
+shopify extension create admin
+
+
+Final app should be pushable to GitHub, then connected to Shopify Partner Dashboard → App submission.
+
+💻 8️⃣ REPLIT PROJECT STRUCTURE
+/smartupsell-ai
+├── server.js                 # Express backend (webhooks + AI)
+├── shopify.config.js         # Shopify OAuth + app config
+├── routes/
+│   ├── webhook-products.js   # Triggers AI on product updates
+│   ├── approve.js            # Admin approval route
+│   └── uninstall.js          # Cleanup logic
+├── extensions/
+│   ├── smartupsell-admin/    # Embedded admin panel (Polaris)
+│   └── smartupsell-widget/   # Theme App Extension (frontend)
+├── utils/
+│   ├── openai.js             # AI integration logic
+│   └── sanitize.js           # Post-filter + HTML cleaner
+├── package.json
+└── .env                      # Shopify keys + OpenAI key
+
+🧭 9️⃣ DELIVERABLES (for Shopify Submission)
+
+Shopify App project (Node.js backend + extensions)
+
+Public HTTPS endpoint (via Replit or Render)
+
+Test store installation link (for QA)
+
+App listing assets:
+
+Name: SmartUpsell AI
+
+Short tagline: “AI-powered upsells that convert.”
+
+Description (Shopify-approved text)
+
+3 screenshots (admin + storefront)
+
+Pricing: Free / $9.99 per month
+
+Category: Conversion Optimization → Upselling
+
+App Store compliance checklist:
+
+OAuth flow ✅
+
+App Bridge ✅
+
+No sensitive data ✅
+
+Uninstall cleanup ✅
+
+AI moderation & human approval ✅
+
+📜 10️⃣ SUMMARY TO SHARE WITH REPLIT TEAM
+
+“We’re developing a public Shopify App called SmartUpsell AI to be listed on the Shopify App Store.
+The app generates AI-powered upsell text per product, stored in Shopify metafields, and displayed via a Theme App Extension.
+There is no external dashboard — all actions happen inside Shopify Admin or storefront.
+
+The Replit instance is for development and testing only, but the app must be structured as a standalone Node.js app deployable to Render, Fly.io, or any HTTPS host, following Shopify’s app submission standards.”
