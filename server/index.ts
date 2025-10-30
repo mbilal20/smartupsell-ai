@@ -77,5 +77,20 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Log configuration status for Shopify app
+    const shopifyConfigured = Boolean(process.env.SHOPIFY_API_KEY && process.env.SHOPIFY_API_SECRET);
+    const openaiConfigured = Boolean(process.env.OPENAI_API_KEY);
+    
+    console.log("\n🚀 SmartUpsell AI Server Status:");
+    console.log(`   Environment: ${process.env.NODE_ENV || "development"}`);
+    console.log(`   Shopify configured: ${shopifyConfigured ? "✅" : "❌ (add SHOPIFY_API_KEY and SHOPIFY_API_SECRET)"}`);
+    console.log(`   OpenAI configured: ${openaiConfigured ? "✅" : "❌ (add OPENAI_API_KEY)"}`);
+    
+    if (process.env.REPLIT_DEV_DOMAIN) {
+      console.log(`   Replit URL: https://${process.env.REPLIT_DEV_DOMAIN}`);
+      console.log(`   Install URL: https://${process.env.REPLIT_DEV_DOMAIN}/api/auth?shop=YOUR_STORE.myshopify.com`);
+    }
+    console.log("");
   });
 })();
