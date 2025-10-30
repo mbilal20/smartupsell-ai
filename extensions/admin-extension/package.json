@@ -1,0 +1,22 @@
+{
+  "name": "smartupsell-admin",
+  "version": "1.0.0",
+  "description": "SmartUpsell AI Admin Extension",
+  "type": "module",
+  "scripts": {
+    "dev": "shopify app dev",
+    "build": "shopify app build"
+  },
+  "dependencies": {
+    "@shopify/app-bridge-react": "^4.1.2",
+    "@shopify/polaris": "^12.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@shopify/cli": "^3.50.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

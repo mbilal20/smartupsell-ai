@@ -1,0 +1,32 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+name = "smartupsell-ai"
+client_id = "" # Will be populated from SHOPIFY_API_KEY env var
+application_url = "https://localhost" # Will be updated based on REPLIT_DEV_DOMAIN
+embedded = true
+
+[access_scopes]
+scopes = "write_products,read_products,write_content,read_content"
+
+[auth]
+redirect_urls = [
+  "https://localhost/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2024-01"
+
+[[webhooks.subscriptions]]
+topics = [ "products/create" ]
+uri = "/api/webhooks/products/create"
+
+[[webhooks.subscriptions]]
+topics = [ "products/update" ]
+uri = "/api/webhooks/products/update"
+
+[[webhooks.subscriptions]]
+topics = [ "app/uninstalled" ]
+uri = "/api/webhooks/app/uninstalled"
+
+[pos]
+embedded = false

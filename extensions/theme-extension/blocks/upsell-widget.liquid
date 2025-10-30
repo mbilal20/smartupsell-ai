@@ -1,0 +1,67 @@
+{% comment %}
+  SmartUpsell AI Theme Extension
+  Displays approved AI-generated upsell text under the Add to Cart button
+{% endcomment %}
+
+{% if product.metafields.smartupsell.approved_html %}
+  <div class="smartupsell-widget" style="margin-top: 16px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #f9f9f9;">
+    <div class="smartupsell-content">
+      {{ product.metafields.smartupsell.approved_html }}
+    </div>
+  </div>
+
+  <style>
+    .smartupsell-widget {
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    
+    .smartupsell-content {
+      color: #333;
+      font-size: 14px;
+    }
+    
+    .smartupsell-content p {
+      margin: 0 0 8px 0;
+    }
+    
+    .smartupsell-content a {
+      color: inherit;
+      text-decoration: underline;
+    }
+    
+    .smartupsell-content a:hover {
+      text-decoration: none;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .smartupsell-widget {
+        margin-top: 12px;
+        padding: 12px;
+        font-size: 13px;
+      }
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "SmartUpsell AI Widget",
+  "target": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_widget",
+      "label": "Show upsell widget",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "widget_title",
+      "label": "Widget title (optional)",
+      "default": ""
+    }
+  ]
+}
+{% endschema %}

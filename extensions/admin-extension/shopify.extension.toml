@@ -1,0 +1,9 @@
+api_version = "2024-01"
+
+[[extensions]]
+type = "admin_link"
+name = "SmartUpsell AI"
+handle = "smartupsell-admin"
+
+[extensions.settings]
+target = "admin.product-details.more-actions"
