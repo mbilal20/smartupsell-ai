@@ -3,7 +3,16 @@ import type { ShopifyProduct } from "@shared/schema";
 
 // This is using OpenAI's API with your own API key (blueprint: javascript_openai)
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+// Initialize OpenAI client only if API key is available
+const openai = process.env.OPENAI_API_KEY 
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+if (!openai) {
+  console.warn("⚠️  OpenAI API key not configured. AI generation will be disabled.");
+  console.warn("   Add OPENAI_API_KEY to environment variables to enable AI features.");
+}
 
 export interface GenerateUpsellOptions {
   product: ShopifyProduct;
@@ -14,6 +23,11 @@ export interface GenerateUpsellOptions {
 export async function generateUpsellSuggestions(
   options: GenerateUpsellOptions
 ): Promise<string[]> {
+  // Check if OpenAI is available
+  if (!openai) {
+    throw new Error("OpenAI API key not configured. Add OPENAI_API_KEY to environment variables.");
+  }
+  
   const { product, storeName, relatedProducts = [] } = options;
   
   // Build context for AI
@@ -114,5 +128,5 @@ function sanitizeText(text: string): string {
 
 // Check if AI generation is available (API key present)
 export function isAIAvailable(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY);
+  return openai !== null;
 }
