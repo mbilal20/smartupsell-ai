@@ -1,6 +1,11 @@
 # SmartUpsell AI - Shopify App
 
-AI-powered upsell recommendations for Shopify products. Generate natural, conversion-optimized upsell text that displays on product pages to boost AOV.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-green.svg)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org)
+[![Shopify](https://img.shields.io/badge/Shopify-App-96bf48.svg)](https://shopify.dev)
+
+AI-powered upsell recommendations for Shopify products. Generate natural, conversion-optimized upsell text that displays on product pages to boost AOV (Average Order Value).
 
 ## ⚠️ Important: Storage Limitation
 
